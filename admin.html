@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaSeek Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #0a0a1a;
+      color: #eee;
+      margin: 0; padding: 20px;
+      min-height: 100vh;
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(90deg, #a178ff, #70c3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-size: 2.5rem;
+    }
+    #loginForm, #adminPanel {
+      max-width: 600px;
+      margin: auto;
+      background: rgba(18,18,38,0.95);
+      padding: 24px 28px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(50,50,90,0.8);
+    }
+    input, button, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      margin: 8px 0 16px 0;
+      border-radius: 10px;
+      border: none;
+      background: #1c1c40;
+      color: #eee;
+      font-size: 1rem;
+      box-shadow: inset 0 0 6px #7050ff66;
+      outline: none;
+      transition: box-shadow 0.3s;
+      resize: vertical;
+    }
+    input:focus, textarea:focus {
+      box-shadow: inset 0 0 10px #a178ffcc;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      background: linear-gradient(135deg, #7050ff, #512ecc);
+      box-shadow: 0 0 12px #7050ffcc;
+      color: white;
+      user-select: none;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    button:hover {
+      background: linear-gradient(135deg, #512ecc, #7050ff);
+      box-shadow: 0 0 16px #7050ffee;
+    }
+    button:active {
+      transform: scale(0.96);
+      transition: transform 0.1s;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+      user-select: text;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid #7050ff55;
+      vertical-align: middle;
+    }
+    th {
+      background: #1c1c40cc;
+      font-weight: 700;
+    }
+    td.actions {
+      text-align: center;
+      gap: 10px;
+      display: flex;
+      justify-content: center;
+    }
+    .action-btn {
+      background: #7050ff88;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      user-select: none;
+      transition: background 0.3s;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+    .action-btn:hover {
+      background: #512ecccc;
+    }
+    #logoutBtn {
+      max-width: 120px;
+      margin: 0 auto 20px auto;
+      display: block;
+    }
+    /* Simple modal for edit form */
+    #editModal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+    }
+    #editModal.active {
+      display: flex;
+    }
+    #editModalContent {
+      background: #121226ee;
+      padding: 24px 28px;
+      border-radius: 14px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 8px 30px rgba(50,50,90,0.9);
+    }
+    #editModalContent h2 {
+      margin-top: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      background: linear-gradient(90deg, #a178ff, #70c3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+    #editModalContent button.closeBtn {
+      background: transparent;
+      border: none;
+      color: #aaa;
+      font-size: 1.5rem;
+      position: absolute;
+      top: 16px;
+      right: 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.3s;
+    }
+    #editModalContent button.closeBtn:hover {
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>NovaSeek 管理後台</h1>
+
+  <!-- 登入表單 -->
+  <div id="loginForm">
+    <input type="email" id="email" placeholder="Email" autocomplete="username" />
+    <input type="password" id="password" placeholder="密碼" autocomplete="current-password" />
+    <button id="loginBtn">登入</button>
+  </div>
+
+  <!-- 管理面板 -->
+  <div id="adminPanel" style="display:none;">
+    <button id="logoutBtn">登出</button>
+
+    <h2>資料列表</h2>
+    <table>
+      <thead>
+        <tr><th>標題</th><th>分類</th><th>操作</th></tr>
+      </thead>
+      <tbody id="itemsTableBody"></tbody>
+    </table>
+
+    <h2>新增資料</h2>
+    <form id="addForm">
+      <input type="text" id="addTitle" placeholder="標題" required />
+      <textarea id="addDescription" placeholder="描述" rows="3"></textarea>
+      <input type="text" id="addCategory" placeholder="分類" />
+      <input type="url" id="addImage" placeholder="圖片網址" />
+      <button type="submit">新增</button>
+    </form>
+  </div>
+
+  <!-- 編輯彈窗 -->
+  <div id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div id="editModalContent">
+      <button class="closeBtn" title="關閉">&times;</button>
+      <h2 id="editTitle">編輯資料</h2>
+      <form id="editForm">
+        <input type="text" id="editTitleInput" placeholder="標題" required />
+        <textarea id="editDescriptionInput" placeholder="描述" rows="3"></textarea>
+        <input type="text" id="editCategoryInput" placeholder="分類" />
+        <input type="url" id="editImageInput" placeholder="圖片網址" />
+        <button type="submit">儲存修改</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+
+    // Firebase 配置
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7K4x1Di_xUaVt7MF08LfumJxc10dqa3c",
+      authDomain: "sample-firebase-ai-app-df21b.firebaseapp.com",
+      projectId: "sample-firebase-ai-app-df21b",
+      storageBucket: "sample-firebase-ai-app-df21b.firebasestorage.app",
+      messagingSenderId: "762970139210",
+      appId: "1:762970139210:web:149e9ab5e9593a484cd4b3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const itemsCol = collection(db, "items");
+
+    // 元件
+    const loginForm = document.getElementById('loginForm');
+    const adminPanel = document.getElementById('adminPanel');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const itemsTableBody = document.getElementById('itemsTableBody');
+    const addForm = document.getElementById('addForm');
+    const addTitle = document.getElementById('addTitle');
+    const addDescription = document.getElementById('addDescription');
+    const addCategory = document.getElementById('addCategory');
+    const addImage = document.getElementById('addImage');
+
+    // 編輯 modal 元件
+    const editModal = document.getElementById('editModal');
+    const editModalCloseBtn = editModal.querySelector('.closeBtn');
+    const editForm = document.getElementById('editForm');
+    const editTitleInput = document.getElementById('editTitleInput');
+    const editDescriptionInput = document.getElementById('editDescriptionInput');
+    const editCategoryInput = document.getElementById('editCategoryInput');
+    const editImageInput = document.getElementById('editImageInput');
+
+    let currentEditId = null;
+
+    // 登入事件
+    loginBtn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        alert("請輸入 Email 和密碼");
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        // 登入成功，會由 onAuthStateChanged 處理介面切換
+      } catch (e) {
+        alert("登入失敗：" + e.message);
+      }
+    });
+
+    // 登出事件
+    logoutBtn.addEventListener('click', async () => {
+      await signOut(auth);
+    });
+
+    // 監聽登入狀態
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        loginForm.style.display = 'none';
+        adminPanel.style.display = 'block';
+        loadItems();
+      } else {
+        loginForm.style.display = 'block';
+        adminPanel.style.display = 'none';
+      }
+    });
+
+    // 讀取資料並顯示表格
+    async function loadItems() {
+      itemsTableBody.innerHTML = '載入中...';
+      try {
+        const snapshot = await getDocs(itemsCol);
+        if (snapshot.empty) {
+          itemsTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#888;">目前沒有資料</td></tr>';
+          return;
+        }
+        let html = '';
+        snapshot.forEach(docSnap => {
+          const data = docSnap.data();
+          html += `
+            <tr>
+              <td>${escapeHtml(data.title || '')}</td>
+              <td>${escapeHtml(data.category || '')}</td>
+              <td class="actions">
+                <button class="action-btn" data-id="${docSnap.id}" data-action="edit">編輯</button>
+                <button class="action-btn" data-id="${docSnap.id}" data-action="delete" style="background:#aa4444;">刪除</button>
+              </td>
+            </tr>
+          `;
+        });
+        itemsTableBody.innerHTML = html;
+
+        // 綁定編輯刪除事件
+        document.querySelectorAll('.action-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const id = e.target.dataset.id;
+            const action = e.target.dataset.action;
+            if (action === 'edit') openEditModal(id);
+            else if (action === 'delete') deleteItem(id);
+          });
+        });
+      } catch (e) {
+        itemsTableBody.innerHTML = '<tr><td colspan="3" style="color:#f88;text-align:center;">載入資料失敗</td></tr>';
+      }
+    }
+
+    // 新增資料表單送出
+    addForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const newItem = {
+        title: addTitle.value.trim(),
+        description: addDescription.value.trim(),
+        category: addCategory.value.trim(),
+        image: addImage.value.trim()
+      };
+      if (!newItem.title) {
+        alert('標題為必填');
+        return;
+      }
+      try {
+        await addDoc(itemsCol, newItem);
+        alert('新增成功');
+        addForm.reset();
+        loadItems();
+      } catch (e) {
+        alert('新增失敗：' + e.message);
+      }
+    });
+
+    // 打開編輯視窗
+    async function openEditModal(id) {
+      currentEditId = id;
+      try {
+        const docRef = doc(db, 'items', id);
+        const docSnap = await getDocs(collection(db, 'items')); // We can optimize later if needed
+        // 其實可以用 getDoc 但為簡單先用此方案
+        // 改用 getDoc
+        import { getDoc } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+        const docSnapSingle = await getDoc(docRef);
+        if (!docSnapSingle.exists()) {
+          alert('找不到該筆資料');
+          return;
+        }
+        const data = docSnapSingle.data();
+        editTitleInput.value = data.title || '';
+        editDescriptionInput.value = data.description || '';
+        editCategoryInput.value = data.category || '';
+        editImageInput.value = data.image || '';
+        editModal.classList.add('active');
+      } catch (e) {
+        alert('載入資料失敗：' + e.message);
+      }
+    }
+
+    // 關閉編輯視窗
+    editModalCloseBtn.addEventListener('click', () => {
+      editModal.classList.remove('active');
+      currentEditId = null;
+    });
+
+    // 編輯表單送出
+    editForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentEditId) return;
+      const updatedItem = {
+        title: editTitleInput.value.trim(),
+        description: editDescriptionInput.value.trim(),
+        category: editCategoryInput.value.trim(),
+        image: editImageInput.value.trim()
+      };
+      if (!updatedItem.title) {
+        alert('標題為必填');
+        return;
+      }
+      try {
+        const docRef = doc(db, 'items', currentEditId);
+        await updateDoc(docRef, updatedItem);
+        alert('更新成功');
+        editModal.classList.remove('active');
+        currentEditId = null;
+        loadItems();
+      } catch (e) {
+        alert('更新失敗：' + e.message);
+      }
+    });
+
+    // 刪除資料
+    async function deleteItem(id) {
+      if (!confirm('確定要刪除此筆資料嗎？')) return;
+      try {
+        const docRef = doc(db, 'items', id);
+        await deleteDoc(docRef);
+        alert('刪除成功');
+        loadItems();
+      } catch (e) {
+        alert('刪除失敗：' + e.message);
+      }
+    }
+
+    // HTML Escape 防XSS
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m]);
+    }
+  </script>
+</body>
+</html>
+
